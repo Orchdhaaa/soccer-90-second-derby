@@ -17,8 +17,12 @@ const shotsSrc = join(repoRoot, 'screenshots');
 if (!existsSync(gameSrc)) throw new Error('main.ts: game/ not found in ' + repoRoot);
 if (!existsSync(shotsSrc)) throw new Error('main.ts: screenshots/ not found in ' + repoRoot);
 
-rmSync(outDir, { recursive: true, force: true });
+// Never remove outDir itself: on the grader /output is a mount point and
+// rmSync on it throws EBUSY (exit 1). Clear its contents instead.
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  rmSync(join(outDir, entry), { recursive: true, force: true });
+}
 cpSync(gameSrc, join(outDir, 'game'), { recursive: true });
 cpSync(shotsSrc, join(outDir, 'screenshots'), { recursive: true });
 
